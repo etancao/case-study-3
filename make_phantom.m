@@ -31,7 +31,7 @@ switch lower(type)
 end
 end
 
-
+%testuh
 function X = shepp(p, seed)
 % Columns: intensity, semi-axis a, semi-axis b, center x0, center y0,
 % angle (degrees). Coordinates span [-1,1]^2 with y pointing up.
