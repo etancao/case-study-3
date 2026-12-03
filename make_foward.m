@@ -1,6 +1,8 @@
-% matrix A
-
+%function shell
 function A = make_forward(Q, P, D, w)
+U = D-Q; %measurement direction matrix
+u_sq = 
+c = sum(Q.*U, 2); %matrix of s*u
 
 
 end
