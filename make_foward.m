@@ -11,8 +11,10 @@ numerator_tau = (U*P.') - c; %(U dot P transpose, yields mx2 matrix) - c
 denominator_tau = u_sq;
 M_tau = numerator_tau ./ denominator_tau; 
     %bound entries
-tau = min(1, max(0,M_tau));
+tau = min(1, max(0,M_tau)); %b/t [0,1]
 
+%distance
+dist = 
 
 end
 
