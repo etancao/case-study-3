@@ -23,6 +23,7 @@ dist_x = P(:,1).' - vx; %P transpose
 dist_y = P(:,2).' - vy; %P transpose
 dist_sq = dist_x.^2 + dist_y.^2;
 
+A = exp(-dist_sq/ (2*ws^2)); %construct final matrix A
 
 
 end
