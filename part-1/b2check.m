@@ -4,7 +4,7 @@ w = 0.8; p = 16; q = 12;
 n = 256; m = 864;
 
 %Let the below be a function for creating positions of detectors, matrices
-%Q, D, P. --- function file creategeo.m
+%Q, D, P. --- function file makegeo.m
 
 %create grids for values j, i;
 jGrid = 1:p;
