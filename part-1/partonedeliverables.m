@@ -77,4 +77,23 @@ sgtitle('clinical scanner, blurry with w = 3');
 
 
 %% (e) show phantom x0 @p = 16, p=64
+%for p = 16;
+X16 = make_phantom(16, 'shepp');
+%for p = 64
+X64 = make_phantom(64, 'shepp');
 
+%show phantoms
+figure;
+subplot(1,2,1);
+imagesc(X16);
+axis image;
+colormap gray;
+colorbar;
+title('shepp-logan, p=16');
+subplot(1,2,2);
+imagesc(X64);
+axis image;
+colormap gray;
+colorbar;
+title('shepp-logan, p=64');
+sgtitle('Shepp-Logan phantoms');
