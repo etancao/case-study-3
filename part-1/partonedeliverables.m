@@ -75,14 +75,96 @@ colorbar;
 title("Clinical Scanner - Blurry Coverage Map (A'*1)");
 %sgtitle('Clinical Scanner, Blurry With w = 3');
 
-
-
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 %bench - plot of Ae_j for a center & corner pixel, mean cosine of cos(theta_{i,k}) over all pairs i~=k 
+
+%choosing pixels
+pixel_corner = 1 + (1-1) * pbs;
+pixel_mid = 8 + (8-1) * pbs;
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 %% (c) sharp w = 0.8
+pbs = 16;
+Abs = make_forward(Pb, Qb, Db, 0.8); %construct scanner for sharp bench A
+%set entries of bench scanner below 10^-6 to 0, store as sparse (B.1)
+Abs(Abs < 1e-6) = 0;
+Abs = sparse(Abs);
 
+ae_corner = Abs(:, pixel_corner);
+ae_mid = Abs(:, pixel_mid);
 
+y_max = max([ae_corner; ae_mid]);
+
+%plotting sharp bench A for corner and middle pixels
+
+figure;
+subplot(2, 1, 1);
+plot(ae_corner, 'LineWidth', 1.2);
+ylim([0, y_max * 1.05]);
+xlabel('Measurement index i');
+ylabel('(A e_j)_i');
+title('Bench Sharp (w = 0.8): Corner Pixel');
+
+subplot(2, 1, 2);
+plot(ae_mid, 'LineWidth', 1.2);
+ylim([0, y_max * 1.05]);
+xlabel('Measurement index i');
+ylabel('(A e_j)_i');
+title('Bench Sharp (w = 0.8): Middle Pixel');
+
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+%mean cosine of cos(theta_{i,k}) over all pairs i~=k for sharp bench
+Gs = Abs * Abs';
+ns = sqrt(diag(Gs));
+Cs = Gs ./ (ns*ns');
+
+offdiagmask_s = ~eye(size(Cs,1), 'logical');
+mean_cos_s = mean(Cs(offdiagmask_s));
+
+fprintf('Bench sharp (w = 0.8) mean off-diagonal cos(theta_{i,k}): %.4f\n', mean_cos_s);
+
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+%%
 %% (d) bench (reference above)blurry w = 2
+pbb = 16;
+Abb = make_forward(Pb, Qb, Db, 2); %construct scanner for blurry bench A
+%set entries of bench scanner below 10^-6 to 0, store as sparse (B.1)
+Abb(Abb < 1e-6) = 0;
+Abb = sparse(Abb);
 
+ae_corner = Abb(:, pixel_corner);
+ae_mid = Abb(:, pixel_mid);
+
+y_max = max([ae_corner; ae_mid]);
+
+%plotting blurry bench A for corner and middle pixels
+
+figure;
+subplot(2, 1, 1);
+plot(ae_corner, 'LineWidth', 1.2);
+ylim([0, y_max * 1.05]);
+xlabel('Measurement index i');
+ylabel('(A e_j)_i');
+title('Bench Blurry (w = 2): Corner Pixel');
+
+subplot(2, 1, 2);
+plot(ae_mid, 'LineWidth', 1.2);
+ylim([0, y_max * 1.05]);
+xlabel('Measurement index i');
+ylabel('(A e_j)_i');
+title('Bench Blurry (w = 2): Middle Pixel');
+
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+%mean cosine of cos(theta_{i,k}) over all pairs i~=k for blurry bench
+Gb = Abb * Abb';
+nb = sqrt(diag(Gb));
+Cb = Gb ./ (nb*nb');
+
+offdiagmask_b = ~eye(size(Cb,1), 'logical');
+mean_cos_b = mean(Cb(offdiagmask_b));
+
+fprintf('Bench blurry (w = 2) mean off-diagonal cos(theta_{i,k}): %.4f\n', mean_cos_b);
+
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 %% (e) show phantom x0 @p = 16, p=64
 %for p = 16;
