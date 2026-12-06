@@ -1,5 +1,5 @@
 %function shell
-function A = make_forward(P, Q, D, w)
+function A = make_foward(P, Q, D, w)
 U = D-Q; %measurement direction matrix
 c = sum(Q.*U, 2); %vector where row c_i = s_i*u_i
 p = sqrt(size(P,1)); %# of pixels per side, size P gives p^2.
