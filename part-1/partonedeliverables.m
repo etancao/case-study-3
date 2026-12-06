@@ -72,8 +72,8 @@ figure;
 imagesc(reshape(full(sum(Acb,1)),pcb,pcb)); %sum function gives value of inner product of Acs & 1 vector
 axis image;
 colorbar;
-title("Blurry Coverage Map (A'*1)");
-sgtitle('Clinical Scanner, Blurry With w = 3');
+title("Clinical Scanner - Blurry Coverage Map (A'*1)");
+%sgtitle('Clinical Scanner, Blurry With w = 3');
 
 
 
