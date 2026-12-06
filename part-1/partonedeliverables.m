@@ -28,7 +28,7 @@ rays = [ii_short ii_long ii_vert ii_horz]; %4 rays
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 %imaging
-image_names = {'corner', 'diagonal', 'vertical(center)', 'horizontal(center'};
+image_names = {'Corner', 'Diagonal', 'Vertical (Center)', 'Horizontal (Center)'};
 %need to use full to sparse -> regular matrix (Acs)
 figure;
 for r = 1:4 %loop for 4 sensitivity maps
