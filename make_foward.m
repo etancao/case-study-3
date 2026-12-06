@@ -1,5 +1,5 @@
 %function shell
-function A = make_foward(P, Q, D, w)
+function A = make_forward(P, Q, D, w)
 U = D-Q; %measurement direction matrix
 c = sum(Q.*U, 2); %vector where row c_i = s_i*u_i
 p = sqrt(size(P,1)); %# of pixels per side, size P gives p^2.
@@ -23,7 +23,7 @@ dist_x = P(:,1).' - vx; %P transpose
 dist_y = P(:,2).' - vy; %P transpose
 dist_sq = dist_x.^2 + dist_y.^2;
 
-wn = w/p; %normalize pixels to unit square size
+wn = w/p; %normalize pixel value to unit square
 
 A = exp(-dist_sq/ (2*wn^2)); %construct final matrix A
 end
