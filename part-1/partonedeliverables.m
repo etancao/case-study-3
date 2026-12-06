@@ -28,7 +28,7 @@ rays = [ii_short ii_long ii_vert ii_horz]; %4 rays
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 %imaging
-image_names = {'corner', 'diagonal', 'vertical(center)', 'horizontal(center'};
+image_names = {'Corner', 'Diagonal', 'Vertical (Center)', 'Horizontal (Center)'};
 %need to use full to sparse -> regular matrix (Acs)
 figure;
 for r = 1:4 %loop for 4 sensitivity maps
@@ -45,8 +45,8 @@ figure;
 imagesc(reshape(full(sum(Acs,1)),pcs,pcs)); %sum function gives value of inner product of Acs & 1 vector
 axis image;
 colorbar;
-title("coverage map (A'*1)");
-sgtitle('clinical scanner, sharp with w = 0.75');
+title("Coverage Map (A'*1)");
+sgtitle('Clinical Scanner, Sharp With w = 0.75');
 
 %% (b) clinical - blurry w = 3, 4 sensitivity maps + coverage map
 pcb = 64;
@@ -71,7 +71,7 @@ imagesc(reshape(full(sum(Acb,1)),pcb,pcb)); %sum function gives value of inner p
 axis image;
 colorbar;
 title("coverage map (A'*1)");
-sgtitle('clinical scanner, blurry with w = 3');
+sgtitle('Clinical Scanner, Blurry With w = 3');
 
 
 
