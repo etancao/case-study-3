@@ -3,7 +3,8 @@
 [Pb, Qb, Db] = makegeo(16,12); %bench scanner values
 [Pc, Qc, Dc] = makegeo(64,32); %clinical scanner values
 
-% (a) clinical - sharp w = 0.75, 4 sensitivity maps + coverage map
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+%% (a) clinical - sharp w = 0.75, 4 sensitivity maps + coverage map
 pcs = 64;
 Acs = make_forward(Pc, Qc, Dc, 0.75); %construct scanner
 %set entries of clinical scanner below 10^-6 to 0, store as sparse (B.1)
@@ -42,18 +43,18 @@ colorbar;
 title("coverage map (A'*1)");
 sgtitle('clinical scanner, sharp with w = 0.75');
 
-% (b) clinical - blurry w = 3, 4 sensitivity maps + coverage map
+%% (b) clinical - blurry w = 3, 4 sensitivity maps + coverage map
 pcb = 64;
 Acb = make_forward(Pc, Qc, Dc, 3);
 Acb(Acb < 1e-6) = 0;
 Acb = sparse(Acb);
 
 %bench - plot of Ae_j for a center & corner pixel, mean cosine of cos(theta_{i,k}) over all pairs i~=k 
-% (c) sharp w = 0.8
+%% (c) sharp w = 0.8
 
 
-% (d) bench (reference above)blurry w = 2
+%% (d) bench (reference above)blurry w = 2
 
 
-% (e) show phantom x0 @p = 16, p=64
+%% (e) show phantom x0 @p = 16, p=64
 
