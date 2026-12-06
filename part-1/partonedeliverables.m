@@ -43,8 +43,8 @@ subplot(2,3,5);
 imagesc(reshape(full(sum(Acs,1)),pcs,pcs)); %sum function gives value of inner product of Acs & 1 vector
 axis image;
 colorbar;
-title("coverage map (A'*1)");
-sgtitle('clinical scanner, sharp with w = 0.75');
+title("Coverage Map (A'*1)");
+sgtitle('Clinical Scanner, Sharp With w = 0.75');
 
 %% (b) clinical - blurry w = 3, 4 sensitivity maps + coverage map
 pcb = 64;
