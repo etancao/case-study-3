@@ -48,7 +48,7 @@ imagesc(reshape(full(sum(Acs,1)),pcs,pcs)); %sum function gives value of inner p
 axis image;
 colorbar;
 title("Sharp Coverage Map (A'*1)");
-sgtitle('Clinical Scanner, Sharp With w = 0.75');
+%sgtitle('Clinical Scanner, Sharp With w = 0.75');
 
 %% (b) clinical - blurry w = 3, 4 sensitivity maps + coverage map
 pcb = 64;
