@@ -118,7 +118,7 @@ ns = sqrt(diag(Gs));
 Cs = Gs ./ (ns*ns');
 
 offdiagmask_s = ~eye(size(Cs,1), 'logical');
-mean_cos_s = full(mean((Cs(offdiagmask_s)));
+mean_cos_s = full(mean(Cs(offdiagmask_s)));
 
 fprintf('Bench sharp (w = 0.8) mean off-diagonal cos(theta_{i,k}): %.4f\n', mean_cos_s);
 
