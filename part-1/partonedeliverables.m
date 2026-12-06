@@ -28,7 +28,9 @@ rays = [ii_short ii_long ii_vert ii_horz]; %4 rays
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 %imaging
-image_names = {'Corner', 'Diagonal', 'Vertical (Center)', 'Horizontal (Center)'};
+image_namesc = {'Sharp Corner', 'Sharp Diagonal', 'Sharp Vertical (Center)', 'Sharp Horizontal (Center)'};
+image_namesb = {'Blurry Corner', 'Blurry Diagonal', 'Blurry Vertical (Center)', 'Blurry Horizontal (Center)'};
+
 %need to use full to sparse -> regular matrix (Acs)
 figure;
 for r = 1:4 %loop for 4 sensitivity maps
@@ -37,7 +39,7 @@ for r = 1:4 %loop for 4 sensitivity maps
     imagesc(reshape(full(Acs(rays(r),:)),pcs, pcs));  %where each ray is row a_j
     axis image;
     colorbar;
-    title(image_names{r});
+    title(image_namesc{r});
 end
 %coverage map
 figure; 
@@ -45,7 +47,7 @@ figure;
 imagesc(reshape(full(sum(Acs,1)),pcs,pcs)); %sum function gives value of inner product of Acs & 1 vector
 axis image;
 colorbar;
-title("Coverage Map (A'*1)");
+title("Sharp Coverage Map (A'*1)");
 sgtitle('Clinical Scanner, Sharp With w = 0.75');
 
 %% (b) clinical - blurry w = 3, 4 sensitivity maps + coverage map
@@ -62,7 +64,7 @@ for r=1:4
     imagesc(reshape(full(Acb(rays(r),:)),pcb, pcb));  %where each ray is row a_j
     axis image;
     colorbar;
-    title(image_names{r});
+    title(image_namesb{r});
 end
 %coverage map
 %subplot(2,3,5);
@@ -70,7 +72,7 @@ figure;
 imagesc(reshape(full(sum(Acb,1)),pcb,pcb)); %sum function gives value of inner product of Acs & 1 vector
 axis image;
 colorbar;
-title("coverage map (A'*1)");
+title("Blurry Coverage Map (A'*1)");
 sgtitle('Clinical Scanner, Blurry With w = 3');
 
 
