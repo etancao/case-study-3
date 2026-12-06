@@ -28,8 +28,8 @@ rays = [ii_short ii_long ii_vert ii_horz]; %4 rays
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 %imaging
-image_namesc = {'Sharp Corner', 'Sharp Diagonal', 'Sharp Vertical (Center)', 'Sharp Horizontal (Center)'};
-image_namesb = {'Blurry Corner', 'Blurry Diagonal', 'Blurry Vertical (Center)', 'Blurry Horizontal (Center)'};
+image_namesc = {'Sharp Corner (w = 0.75)', 'Sharp Diagonal (w = 0.75)', 'Sharp Vertical (Center) (w = 0.75)', 'Sharp Horizontal (Center) (w = 0.75)'};
+image_namesb = {'Blurry Corner (w = 3)', 'Blurry Diagonal (w = 3)', 'Blurry Vertical (Center) (w = 3)', 'Blurry Horizontal (Center) (w = 3)'};
 
 %need to use full to sparse -> regular matrix (Acs)
 figure;
