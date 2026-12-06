@@ -118,7 +118,7 @@ ns = sqrt(diag(Gs));
 Cs = Gs ./ (ns*ns');
 
 offdiagmask_s = ~eye(size(Cs,1), 'logical');
-mean_cos_s = mean(Cs(offdiagmask_s));
+mean_cos_s = full(mean((Cs(offdiagmask_s)));
 
 fprintf('Bench sharp (w = 0.8) mean off-diagonal cos(theta_{i,k}): %.4f\n', mean_cos_s);
 
@@ -160,7 +160,7 @@ nb = sqrt(diag(Gb));
 Cb = Gb ./ (nb*nb');
 
 offdiagmask_b = ~eye(size(Cb,1), 'logical');
-mean_cos_b = mean(Cb(offdiagmask_b));
+mean_cos_b = full(mean(Cb(offdiagmask_b)));
 
 fprintf('Bench blurry (w = 2) mean off-diagonal cos(theta_{i,k}): %.4f\n', mean_cos_b);
 
