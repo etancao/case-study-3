@@ -67,7 +67,7 @@ imagesc(reshape(full(sum(Acb,1)),pcb,pcb)); %sum function gives value of inner p
 axis image;
 colorbar;
 title("coverage map (A'*1)");
-sgtitle('clinical scanner, blurry with w = 3');
+sgtitle('Clinical Scanner, Blurry With w = 3');
 
 %bench - plot of Ae_j for a center & corner pixel, mean cosine of cos(theta_{i,k}) over all pairs i~=k 
 %% (c) sharp w = 0.8
