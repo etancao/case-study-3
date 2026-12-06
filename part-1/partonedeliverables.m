@@ -12,12 +12,31 @@ Acs = sparse(Acs);
 
 %choose 4 rays
 Uc = Dc - Qc; %measurement direction
-LENc = sqrt(sum(U.^2),2); %lengths of rays
+LENc = sqrt(sum(Uc.^2,2)); %lengths of rays
 [~, ii_short] = min(LENc); %shortest ray
 [~, ii_long] = max(LENc); %longest ray
-[]
+verts = find(Uc(:,1) ==0); %on the same x value
+[~, vidx] = min(abs(Qc(verts,1)-0.5)); %closest to middle
+ii_vert = verts(vidx); %index on verts
+horz = find(Uc(:,2) ==0); %on same y value
+[~, hidx] = min(abs(Qc(horz,2)-0.5)); %same as above but for horizontal rays
+ii_horz = horz(hidx);
 
 rays = [ii_short ii_long ii_vert ii_horiz]; %4 rays
+%imaging
+image_names = {'corner', 'diagonal', 'vertical(center)', 'horizontal(center'};
+%need to use full to sparse -> regular matrix (Acs)
+figure;
+for r = 1:4 %loop for 4 sensitivity maps
+    subplot(2,3,r);
+    imagesc(reshape(full(Acs(rays(r),:)),pcs, pcs)); 
+    axis image;
+    colorbar;
+    title(names{r});
+end
+%coverage map
+subplot(2,3,5);
+imagesc(reshape(full(sum(Acs))))
 
 % (b) clinical - blurry w = 3, 4 sensitivity maps + coverage map
 
