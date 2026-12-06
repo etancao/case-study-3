@@ -22,23 +22,31 @@ horz = find(Uc(:,2) ==0); %on same y value
 [~, hidx] = min(abs(Qc(horz,2)-0.5)); %same as above but for horizontal rays
 ii_horz = horz(hidx);
 
-rays = [ii_short ii_long ii_vert ii_horiz]; %4 rays
+rays = [ii_short ii_long ii_vert ii_horz]; %4 rays
 %imaging
 image_names = {'corner', 'diagonal', 'vertical(center)', 'horizontal(center'};
 %need to use full to sparse -> regular matrix (Acs)
 figure;
 for r = 1:4 %loop for 4 sensitivity maps
     subplot(2,3,r);
-    imagesc(reshape(full(Acs(rays(r),:)),pcs, pcs)); 
+    imagesc(reshape(full(Acs(rays(r),:)),pcs, pcs));  %where each ray is row a_j
     axis image;
     colorbar;
-    title(names{r});
+    title(image_names{r});
 end
 %coverage map
 subplot(2,3,5);
-imagesc(reshape(full(sum(Acs))))
+imagesc(reshape(full(sum(Acs,1)),pcs,pcs)); %sum function gives value of inner product of Acs & 1 vector
+axis image;
+colorbar;
+title("coverage map (A'*1)");
+sgtitle('clinical scanner, sharp with w = 0.75');
 
 % (b) clinical - blurry w = 3, 4 sensitivity maps + coverage map
+pcb = 64;
+Acb = make_forward(Pc, Qc, Dc, 3);
+Acb(Acb < 1e-6) = 0;
+Acb = sparse(Acb);
 
 %bench - plot of Ae_j for a center & corner pixel, mean cosine of cos(theta_{i,k}) over all pairs i~=k 
 % (c) sharp w = 0.8
