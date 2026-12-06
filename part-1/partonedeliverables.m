@@ -11,7 +11,8 @@ Acs = make_forward(Pc, Qc, Dc, 0.75); %construct scanner
 Acs(Acs < 1e-6) = 0;
 Acs = sparse(Acs);
 
-%choose 4 rays
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+%creating 4 rays
 Uc = Dc - Qc; %measurement direction
 LENc = sqrt(sum(Uc.^2,2)); %lengths of rays
 [~, ii_short] = min(LENc); %shortest ray
@@ -24,6 +25,8 @@ horz = find(Uc(:,2) ==0); %on same y value
 ii_horz = horz(hidx);
 
 rays = [ii_short ii_long ii_vert ii_horz]; %4 rays
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 %imaging
 image_names = {'corner', 'diagonal', 'vertical(center)', 'horizontal(center'};
 %need to use full to sparse -> regular matrix (Acs)
@@ -48,6 +51,23 @@ pcb = 64;
 Acb = make_forward(Pc, Qc, Dc, 3);
 Acb(Acb < 1e-6) = 0;
 Acb = sparse(Acb);
+
+%reuse same rays as above
+figure;
+for r=1:4
+    subplot(2,3,r);
+    imagesc(reshape(full(Acb(rays(r),:)),pcb, pcb));  %where each ray is row a_j
+    axis image;
+    colorbar;
+    title(image_names{r});
+end
+%coverage map
+subplot(2,3,5);
+imagesc(reshape(full(sum(Acb,1)),pcb,pcb)); %sum function gives value of inner product of Acs & 1 vector
+axis image;
+colorbar;
+title("coverage map (A'*1)");
+sgtitle('clinical scanner, blurry with w = 3');
 
 %bench - plot of Ae_j for a center & corner pixel, mean cosine of cos(theta_{i,k}) over all pairs i~=k 
 %% (c) sharp w = 0.8
