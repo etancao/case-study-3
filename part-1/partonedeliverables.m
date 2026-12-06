@@ -32,14 +32,16 @@ image_names = {'corner', 'diagonal', 'vertical(center)', 'horizontal(center'};
 %need to use full to sparse -> regular matrix (Acs)
 figure;
 for r = 1:4 %loop for 4 sensitivity maps
-    subplot(2,3,r);
+    figure; 
+%    subplot(2,3,r);
     imagesc(reshape(full(Acs(rays(r),:)),pcs, pcs));  %where each ray is row a_j
     axis image;
     colorbar;
     title(image_names{r});
 end
 %coverage map
-subplot(2,3,5);
+figure; 
+%subplot(2,3,5);
 imagesc(reshape(full(sum(Acs,1)),pcs,pcs)); %sum function gives value of inner product of Acs & 1 vector
 axis image;
 colorbar;
@@ -55,19 +57,23 @@ Acb = sparse(Acb);
 %reuse same rays as above
 figure;
 for r=1:4
-    subplot(2,3,r);
+    %subplot(2,3,r);
+    figure;
     imagesc(reshape(full(Acb(rays(r),:)),pcb, pcb));  %where each ray is row a_j
     axis image;
     colorbar;
     title(image_names{r});
 end
 %coverage map
-subplot(2,3,5);
+%subplot(2,3,5);
+figure; 
 imagesc(reshape(full(sum(Acb,1)),pcb,pcb)); %sum function gives value of inner product of Acs & 1 vector
 axis image;
 colorbar;
 title("coverage map (A'*1)");
 sgtitle('clinical scanner, blurry with w = 3');
+
+
 
 %bench - plot of Ae_j for a center & corner pixel, mean cosine of cos(theta_{i,k}) over all pairs i~=k 
 %% (c) sharp w = 0.8
