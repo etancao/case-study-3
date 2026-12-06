@@ -79,8 +79,8 @@ title("Clinical Scanner - Blurry Coverage Map (A'*1)");
 %bench - plot of Ae_j for a center & corner pixel, mean cosine of cos(theta_{i,k}) over all pairs i~=k 
 
 %choosing pixels
-pixel_corner = 1 + (1-1) * pbs;
-pixel_mid = 8 + (8-1) * pbs;
+pixel_corner = 1 + (1-1) * 16;
+pixel_mid = 8 + (8-1) * 16;
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 %% (c) sharp w = 0.8
 pbs = 16;
