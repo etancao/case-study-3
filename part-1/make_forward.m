@@ -1,4 +1,4 @@
-%function shell
+%function shell 
 function A = make_forward(P, Q, D, w)
 U = D-Q; %measurement direction matrix
 c = sum(Q.*U, 2); %vector where row c_i = s_i*u_i
