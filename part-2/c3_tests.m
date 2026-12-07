@@ -27,12 +27,11 @@ xm = A'*((A*A'+(lamb * speye(m)))\y);
 fprintf('n vs m: %.1e\n', norm(xn-xm)/norm(xn));
 %<1e-12 -> neglibible
 %% (C) reg_recon(A, A(:,j), lambda) equals col j of R formed explicitly (bench)
-lamc = 1; j = 120; %given values
+lamc = 1; j = 120; %given values, let j be middle (w/ i=j=8, 8+(7)(16))
 R = (A'*A + (lamc*speye(n)))\(A'*A);
-checkc = reg_recon(A, A(:,j), lamc);
+ptsf = reg_recon(A, A(:,j), lamc);
 
-fprintf('');
-
+fprintf('j = %3d: Point Spread Function(reg_recon() vs R(:,j)): %.1e\n', j, norm(ptsf - R(:,j)));
 %% (D) checkpoint answers
 
 
