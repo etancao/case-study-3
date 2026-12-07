@@ -1,7 +1,7 @@
 %C.3 tests
 %setup; (bench scanner, sharp w = 2)
 [Pb, Qb, Db] = makegeo(16,12);
-A = make_foward(Pb, Qb, Db, 0.8); 
+A = make_forward(Pb, Qb, Db, 0.8); 
 [m,n] = size(A);
 X0 = make_phantom(16, 'shepp');
 x0 = X0(:);
@@ -10,9 +10,9 @@ lam = 1e-10; %super small lambda
 y = A*x0; %exact
 xreg = reg_recon(A, y, lam);
 xown = (A'*A)\(A'*y);
-pinvA = pinv(A)*y;
+xpinv = pinv(A)*y;
 
-fprintf('reg_recon() vs own: %.1e vs pinv: %.1e]n',norm(x_reg-x_own)/norm(x_own), norm(x_reg-x_pinv)/norm(x_pinv));
+fprintf('reg_recon() vs own: %.1e vs pinv: %.1e]n',norm(xreg-xown)/norm(xown), norm(xreg-xpinv)/norm(xpinv));
 
 
 %% (B) both forms agree;
