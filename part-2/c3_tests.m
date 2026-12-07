@@ -12,7 +12,7 @@ xreg = reg_recon(A, y, lam);
 xown = (A'*A)\(A'*y);
 pinvA = pinv(A)*y;
 
-fprintf('reg_recon() vs own: %.1e vs pinv: %.1e]n',)
+fprintf('reg_recon() vs own: %.1e vs pinv: %.1e]n',norm(x_reg-x_own)/norm(x_own), norm(x_reg-x_pinv)/norm(x_pinv));
 
 
 %% (B) both forms agree;
