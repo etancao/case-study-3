@@ -33,9 +33,10 @@ ptsf = reg_recon(A, A(:,j), lamc);
 
 fprintf('j = %3d: Point Spread Function(reg_recon() vs R(:,j)): %.1e\n', j, norm(ptsf - R(:,j)));
 %% (D) checkpoint answers
+A = [1 0 1 0;
+    0 1 0 1;
+    1 1 0 1];
 
-
-
-%% (E) time pinv against reg_recon @p=32 and explain why we don't use pin at p=64
+%% (E) time pseudoinverse against reg_recon @p=32 and explain why we don't use pin at p=64
 
 
