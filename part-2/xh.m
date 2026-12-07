@@ -5,8 +5,9 @@ function xh = reg_recon(A, y, lambda)
 %solve the smaller system
 if n <= m %A is tall/sq, so nxn system -> solve (A'A+(lambda*I))^-1A'y = xh
     xh = (A'*A +(lambda * speye(n)))\(A' * y);
-else %A is wide, so mxm system -> solve A'(AA'+(lambda*I))^-1y = xh
+else %A is wide, so mxm system -> solve A'(AA'+(lambda*I))^-1y
+     %let (AA'+lambda*I)z = y, then xh = A'z (intermediate value)
     xh = A'*((A*A'+(lambda * speye(m)))\y);
-    %let (AA'+lambda*I)z = y, then xh = A'z (intermediate value)
+   
 end 
 end
