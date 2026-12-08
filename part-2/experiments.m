@@ -3,9 +3,7 @@
 [Pb, Qb, Db] = makegeo(16, 12);
 X0 = make_phantom(16, 'shepp');
 x0 = X0(:);
-ws = 0.8;
-wb = 2;
-n = 16^2;
+ws = 0.8; wb = 2; n = 16^2;
 
 %% E1 - perfect data (bench)
 %---sharp bench scanner (w=0.8)---
@@ -101,62 +99,106 @@ sgtitle('(E2) reconstruction w/ pseudoinverse of A given 1% noise');
 
 %% E3 - the penalty (bench, then clinical)
 rng(1); %repeatable/std
-lams = 10^(-3:3); %values to sweep
-nlams = numel(lams);
-nu = 0.01;
-ndraw = 5;
+lams = 10.^(-3:3); %lambda values to sweet
+nlams = numel(lams); %number of lambdas
+nu = 0.01; %noise level, let be 1%
+ndraw = 5; %noise draws per lambda
+
 %---clinical scanner + phantom setup---
-[Pc, Qc, Dc] = makegeo(64, 32);
-X0c = make_phantom(64, 'shepp'); 
-x0c = X0c(:);
+[Pc, Qc, Dc] = makegeo(64, 32); %clinical geometry w/  p=64, q=32
+X0c = make_phantom(64, 'shepp'); %make phantom
+x0c = X0c(:); %stack image into x vector
 
 %---sharp bench scanner---
-[m,n] = size(As);
-y0 = As*x0;
-V = zeros(m,nd); %create zero matrix to store noise values
-for k=1:ndraw
-    [~, V(:,k)]= measure(As, x0, nu);
-end
-G = As'*As; %square nxn matrix,
-B = As'*[y0 V]; rhs; %data + noise
+[m,n] = size(As); %dimensions of scanner A, m=864 n=256
+y0 = As*x0; %exact data
 
-err_bs = zeros(1,nlams); %error
-blur_bs = zeros(1,nlams); %blur
-noise_bs = zeros(1,nlams); %noise
-res_bs = zeros(1,nlams); %residual
-xh_bs = zeros(1,nlams); %reconstruction draw, 1 column for every lambda
+V = zeros(m,ndraw); %let each column of V store one noise vector
+for k=1:ndraw
+    [~, V(:,k)]= measure(As, x0, nu); %only keep output v, store as kth col
+end
+
+G = As'*As; %square nxn matrix, A'A 
+B = As'*[y0 V];  %matrix w/ column 1 as A'y0, and columns 2:end as A'v for each noise
+
+%storage vectors & matrices
+err_bs = zeros(1,nlams); %mean relative error
+blur_bs = zeros(1,nlams); %blur error
+noise_bs = zeros(1,nlams); %mean noise error
+res_bs = zeros(1,nlams); %mean residual
+xh_bs = zeros(n,nlams); %reconstruct for plotting
 
 for k = 1:nlams
-    X = (G+ lams(k)*eye(n))\B;
-    xb = X(:, 1);
-    Xv = X(:, 2:end);
-    Xh = xb + Xv;
-    err_bs(k) = mean(sqrt(sum((Xh-x0).^2,1))) / norm(x0); %
-    blur_bs(k) = sqrt(sum((xb-x0).^2,1));
-    noise_bs(k) = mean(sqrt(sum(Xv.^2,1)));
-    res_bs(k) = mean(sqrt(sum((As*Xh - (y0+V)).^2,1)));
-    xh_bs(:,k) = Xh(:,1);
+
+    X = (G+ lams(k)*eye(n))\B; 
+    xb = X(:, 1); %pinv(A_lambda) y0 -> exact data
+    Xv = X(:, 2:end); %pinv(A_lambda) v -> noisy data 
+    Xh = xb + Xv; %full reconstruction w/ pinv(A_lamda)(y0+v)
+
+    %taking norms of columns
+    err_bs(k) = mean(sqrt(sum((Xh-x0).^2,1))) / norm(x0); %real relative error (true image)
+    blur_bs(k) = sqrt(sum((xb-x0).^2,1)); % error w/ exact data x0
+    noise_bs(k) = mean(sqrt(sum(Xv.^2,1))); %error w/ noisy data Xv
+    res_bs(k) = mean(sqrt(sum((As*Xh - (y0+V)).^2,1))); %residual error / checking for fit
+    xh_bs(:,k) = Xh(:,1); %save one image
 end
 
-nv_bs = mean(sqrt(sum(V.^2,1)));
-[~,kb_bs] = min(err_bs); %lambda that gave smallest error
-kr_bs = find(res_bs <= nv_bs, 1, 'last');
+%choose value of lambda
+nv_bs = mean(sqrt(sum(V.^2,1))); %mean size of noise v
+[~,kb_bs] = min(err_bs); %index of lambda that returns smallest error
+kr_bs = find(res_bs <= nv_bs, 1, 'last'); %index of greatest lambda w/ residual less than norm(v)
 fprintf("(E3) bench sharp: best lambda = %g (error %.3f), residual rule lambda = %g (error %.3f)\n", ...
-    lams(kb_bs), err_bs(kb_bs), lams(Kr_bs), err_bs(kr_bs));
-% plotting
-figure;
-%subplot()
+    lams(kb_bs), err_bs(kb_bs), lams(kr_bs), err_bs(kr_bs));
 
-%---clinical scanner sharp (w=0.75)----
+% bench, sharp: visualization
+figure;
+% (a) plot error against lambda
+subplot(1,2,1); 
+semilogx(lams, err_bs, 'o-'); %log on the x-axis (lambda scales)
+xticks(lams) %ticks on x axis for values lambda
+grid on
+xlabel('\lambda'); 
+ylabel('relative error');
+title('error vs \lambda (avg of 5 draws)');
+
+% (b) plot blur and noise against lambda
+subplot(1,2,2);
+loglog(lams, blur_bs, 'o-', lams, noise_bs, 's-'); %log-log axes because of span of valiues
+grid on;
+xticks(lams);
+legend('blur ||A_\lambda^\dagger y_0 - x||', 'noise ||A_\lambda^\dagger v||', 'location', 'southoutside');
+xlabel('\lambda');
+ylabel('error size');
+title('blur and noise');
+
+sgtitle('(E3) Bench Sharp: Error Plots');
+
+% (c) 3 reconstructions for lambda (too small, about right, too large)
+show = [1, kb_bs, nlams]; %index of 3 lambda
+labl = {'too small', 'about right', 'too large'}; %labels
+figure;
+for d=1:3
+    subplot(1,3,d);
+    imagesc(reshape(xh_bs(:, show(d)), 16, 16));
+    axis image;
+    colorbar;
+    title(sprintf('%s: \\lambda = %g', labl{d}, lams(show(d))));
+end
+sgtitle('(E3) Bench, Sharp: Reconstructions for Different Lambda');
+
+%---clinical scanner sharp (w=0.75)---- %reference comments above for sharp bench scanner
+
 Acs = make_forward(Pc, Qc, Dc, 0.75);
 Acs(Acs < 1e-6) = 0;
 Acs = sparse(Acs);
 y0 = Acs * x0c;
 [m,n] = size(Acs);
-V = zeros(m, ndraw);
+
+V = zeros(m, ndraw); 
 for k=1:ndraw
     [~, V(:,k)] = measure(Acs, x0c, nu);
 end
+
 G = full( Acs' * Acs);
 B = Acs' * [y0, V];
 
@@ -164,16 +206,16 @@ err_cs = zeros(1, nlams);
 blur_cs = zeros(1, nlams);
 noise_cs = zeros(1, nlams);
 res_cs = zeros(1, nlams);
-xh_cs = zeros(1, nlams);
+xh_cs = zeros(n, nlams);
 for k= 1:nlams
     X = (G+ lams(k)*eye(n))\B;
     xb = X(:,1); 
     Xv = X(:, 2:end);
     Xh = xb+Xv;
-    err_cs(k) = mean(sqrt(sum((Kh-x0c).^2,1)))/norm(x0c);
+    err_cs(k) = mean(sqrt(sum((Xh-x0c).^2,1)))/norm(x0c);
     blur_cs(k) = sqrt(sum((xb-x0c).^2,1));
-    noise_cs(k) = mean(sqqrt(sum(xv.^2,1)));
-    res_cs(k) = mean(sqrt(sum((Acs*Hx - (y0+V)).^2,1)));
+    noise_cs(k) = mean(sqrt(sum(Xv.^2,1)));
+    res_cs(k) = mean(sqrt(sum((Acs*Xh - (y0+V)).^2,1)));
     xh_cs(:,k)= Xh(:,1);
 end
 nv_cs = mean(sqrt(sum(V.^2,1)));
@@ -182,10 +224,49 @@ kr_cs = find(res_cs <= nv_cs, 1, 'last');
 fprintf("(E3) clinical sharp: best lambda = %g (error %.3f), residual rule lambda = %g (error %.3f)\n", ...
     lams(kb_cs), err_cs(kb_cs), lams(kr_cs), err_cs(kr_cs));
 
-% plot 
+% visualization
+figure;
+% (a) plot error against lambda
+subplot(1,2,1);
+semilogx(lams, err_cs, 'o-');
+xticks(lams);
+grid on;
+xlabel('\lambda');
+ylabel('relative error');
+title('error vs \lambda (avg of 5 draws)');
+% (b) plot blur and noise against lambda
+subplot(1,2,2);
+loglog(lams, blur_cs, 'o-', lams, noise_cs, 's-');
+grid on;
+xticks(lams);
+legend('blur ||A_\lambda^\dagger y_0 - x||', 'noise ||A_\lambda^dagger v||', 'location', 'southoutside');
+xlabel('\lambda');
+ylabel('error size');
+title('blur and noise');
+sgtitle('(E3) Clinical Sharp: Error Plots');
+% (c) 3 reconstructions for lambda
+show = [1, kb_cs, nlams];
+figure;
+for d=1:3
+    subplot(1,3,d);
+    imagessc(reshape(xh_cs(:, show(d)),64,64));
+    axis image;
+    colorbar;
+    title(sprintf('%s: \\lambda = %g', labl{d}, lams(show(d))));
+end
+colormap gray
+sgtitle("(E3) Clinical, Sharp: Reconstructions for Different Lambda");
 
+%---clinical, blurry (w=3)--- %reference comments above for bench, sharp
+Acb = make_forward(Pc, Qc, D, 3);
+Acb(Acb < 1e-6) = 0;
+Acb = sparse(Acb);
+y0 = Acb * x0c;
+[m,n] = size(Acb);
 
-
-%---clinical, blurry (w=3)--- %reference code above 
+V = zeros(m, ndraw);
+for k=1:ndraw
+    [~, V(:,k)] = measure(Acb, x0c, nu);
+end
 
 %% E4 - point-spread function atlas (clinical)
