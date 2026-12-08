@@ -1,5 +1,4 @@
 (E1) Perfect Data (bench)
-
 Prediction:
 We know that bench scanner A is a tall matrix with linearly independent columns,
 so we have that the matrix is left invertible and (pseudoinv(A)*A)=I from C.1. 
@@ -14,21 +13,23 @@ blurry(w=0.8): relative error = 4.63e-04, max|R-I| = 1.05e-03
 
 
 (E2) Noise and Scattering (bench)
-
 Prediction:
-
+we would expect to see error growing in proportion to the value of nu, as
+the error pinv(A)*v is linear in the function - thus the general amplification
+factor (error/nu) should stay relatively constant across values of nu for each
+w. However, we can likely expect a blurry scanner to amplify noise much more 
+than the sharp one, as we know the rows of a blurry scanner overlap much more
+than a sharp scanner's. 
 
 Results:
 
 
 (E3) Penalty (bench, & clinical)
-
 Prediction:
 
 Results:
 
-(E4) PSF atlas
-
+(E4) Point-Spread Function Atlas (clinical)
 Prediction:
 
 Results:
