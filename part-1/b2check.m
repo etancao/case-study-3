@@ -15,7 +15,7 @@ P = [(jj(:)-0.5)/p, 1 - ((ii(:)-0.5)/p)];
 
 %construct Q, D, referencing figures in A&B. 
 %divide sides of sq into increments
-t = ((1:q)' -.5)/q; %(-0.5 centers), dividing by q normalizes values, positions along a side of sq
+t = ((1:q)' -.5)/q; %(-0.5 centers), dividing by q normalizes\positions along a side of sq
 o = ones(q,1); z = zeros(q,1); %qx1 vectors
 t_rev = t(end:-1:1); %t with entry order reversed (for when we want to traverse in  other direction)
 %matrix of locations for detectors (x,y coords along clockwise around sq)
