@@ -1,1 +1,24 @@
+(E1) Perfect Data (bench)
+nu=0 and exact psuedoinverse (A^dagger), report relative error and
+max_{ij}|R_{ij}-I_{ij}| for sharp and blurry w. Which property from C.1 is it?
 
+Prediction:
+We know that bench scanner A is a tall matrix with linearly independent columns,
+so we have that the matrix is left invertible and (pseudoinv(A)*A)=I from C.1. 
+Thus, given that we're using the exact pseudo inverse and zero noise we can expect
+a negligible value for relative error (close to zero) for both cases of w, but
+because the blurry scannner (w=2) has slightly more overlapping rows it might yield
+a slightly higher relative error when compared to sharp(w=0.8). 
+
+Results:
+
+(E2) Noise and Scattering (bench)
+
+
+
+(E3) Penalty (bench, & clinical)
+
+
+
+
+(E4) PSF atlas
