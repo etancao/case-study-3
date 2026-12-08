@@ -10,7 +10,7 @@ a slightly higher relative error when compared to sharp(w=0.8).
 Results:
 sharp(w=2): relative error = 4.62e-12, max|R-I| = 3.79e-12
 blurry(w=0.8): relative error = 4.63e-04, max|R-I| = 1.05e-03
-
+ 
 
 (E2) Noise and Scattering (bench)
 Prediction:
@@ -22,6 +22,16 @@ than the sharp one, as we know the rows of a blurry scanner overlap much more
 than a sharp scanner's. 
 
 Results:
+||pinv(A)||: sharp(w=0.8) = 49.3, blurry(w=2) = 1.1e+05
+table:
+w      nu      mean relative error     error/nu        mean||pinv(A)*v||     rms(v)||pinv(A)||      ratio/n
+0.8    0.001    6.791e-02              6.791e+01      1.972e-01                 1.916e-01              1.029e+00
+0.8    0.010    7.074e-01              7.074e+01      2.054e+00                 1.916e+00              1.072e+00
+0.8    0.050    3.241e+00              6.483e+01      9.413e+00                 9.582e+00              9.824e-01
+2.0    0.001    3.440e+02              3.440e+05      9.992e+02                 9.983e+02              1.001e+00
+2.0    0.010    3.444e+03              3.444e+05      1.000e+04                 9.983e+03              1.002e+00
+2.0    0.050    1.887e+04              3.774e+05      5.480e+04                 4.992e+04              1.098e+00
+
 
 
 (E3) Penalty (bench, & clinical)
