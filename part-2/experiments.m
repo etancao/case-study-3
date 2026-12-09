@@ -331,4 +331,50 @@ end
 colormap gray;
 sgtitle('(E3) Clinical, Blurry, Reconstructions for Different Lambda');
 
-%% E4 - point-spread function atlas (clinical)
+%% E4 - point-spread function atlas (clinical) %will add comments to code later
+% PSF at pixel j = reconstruction of one bright pixel: A_lam^dag (A e_j) = R e_j = column j of R.
+% Report its peak R_jj (how much of the point comes back) and its RMS spread (how wide it smears)
+p = 64; n = p^2; %clinical scanner dimensions
+ws = 0.75; %sharp w
+lamsE4 = [0.1 1 10]; %given values of lambda
+
+%for {i,j}th pixel, index k = i + (j-1)p
+jcen = 32 + (32-1)*p; %center pixel (32, 32)
+jed = 1 + (32-1)*p; %edge pixel (1, 32)
+jk = 1 + (1-1)*p; %corner pixel (1,1)
+js = [jcen jed jk]; %vector of 3 pixels
+positions = {'center', 'edge', 'corner'}; %labels for each pixel position
+
+Gc = full(Acs'*Acs); %nxn square matrix (A'A) for clinical sharp scanner
+sigmak = sum(Pc.^2, 2);
+
+peak = zeros(3,3);
+spread = zeros(3,3);
+
+figure('Position', [100 100 900 850]);
+
+for a=1:3
+    PSF = (Gc + lamsE4(a)*eye(n))\Gc(:,js); %
+    for b=1:3
+        j = js(b);
+        r = PSF(:,b);
+        Dj = sigmak + sigmak(j) - 2*Pc*Pc(j, :)';
+        peak(a,b) = r(j);
+        spread(a,b) = p*sqrt(sum(Dj.* r.^2)/sum(r.^2));
+        subplot(3,3, ((a-1)*3+b));
+        imagesc(reshape(r,p,p)); 
+        axis image; colorbar;
+        title(sprintf('%s, \\lambda = %g', positions{b}, lamsE4(a)));
+    end
+end
+sgtitle("(E4) PSF For Clinical Sharp")
+
+%tabulate peak and spread
+fprintf('\n(E4) PSF Peak R_jj / RMS Spread (px):\n');
+fprintf('lambda     center           edge            corner\n');
+for a=1:3
+    fprintf('%-8g %.3f / %.2f       %.3f / %.2f     %.3f /  %.2f\n',  lamsE4(a), ...
+        peak(a,1), spread(a,1), peak(a,2), spread(a,2), peak(a,3), spread(a,3));
+end
+
+
