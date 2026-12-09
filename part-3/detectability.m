@@ -4,7 +4,7 @@ function [CR, sig, CNR] = dectability(A, lambda, delta, nu, bgmask)
 p = sqrt(n);
 
 X0 = make_phantom(p,'shepp');
-x1 = X0+delta(:);
+x1 = X0(:) + delta(:);
 delta = delta(:);
 bgmask = bgmask(:);
 a = max(delta);
@@ -19,10 +19,10 @@ Z = reg_recon(A, [A*delta, V], lambda);
 Rd = Z(:,1);
 Nv = Z(:, 2:end);
 
-Cr = max(Rd)/a;
+CR = max(Rd)/a;
 bgv = Nv(bgmask, :);
 sig = std(bgv(:));
-CNR = a*Cr / sig;
+CNR = a*CR / sig;
 
 end
 

@@ -1,1 +1,24 @@
+(E5) Finding it (clinical)
+Prediction: Does the lambda that minimizes image error also maximize CNR (contrast to noise ratio)
+what can CNR not tell you about the picture?
 
+I predict that the lambda that minimizes image error does not maximize CNR, and that
+CNR should continue to increase past that lambda. Image error depends on the entire
+image, but CNR is primarily calculated from the CR and comparing that to the background noise . 
+As lambda continues the increase, the background noise should grow sharply while
+CR grows at a slower pace, meaning that the distance between those two values (CNR) 
+should continue to rise even past lambda=10. CNR does not tell us about...
+
+Results:
+
+(E6) How small, how subtle
+Prediction:
+
+Results:
+
+(E7) What is lost? 
+Prediction:
+
+Results:
+
+(E8) How much data? Which data? 
