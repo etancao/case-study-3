@@ -154,7 +154,7 @@ for a = 1:3
     relerr(a) = sqrt(sum((xhK - x0c).^2,1))/sqrt(sum((x0c).^2));
     %recoverability
     G = full(AK'*AK);
-    Z = (G + lambD*(eye(n)))\G;
+    Z = (G + lamD*(eye(n)))\G;
     rec(:,a) = Z(:, jt);
     psf_t(:,a) = Z(:,jt);
     psf_b(:,a) = Z(:,jb);
@@ -165,13 +165,70 @@ for a = 1:3
     fprintf('  %-24s |K| = %4d   relative error = %.3f\n', namesK{a}, nK(a), relerr(a));
 end
 
+%recoverability map
 figure('position', [100 100 1200 400]);
-cmax ( max(rec(:)));
+cmax = max(rec(:));
 for a = 1:3
-    subplot(1,3,s);
-    imagesc(reshape(rec(:,s), p, p));
+    subplot(1,3,a);
+    imagesc(reshape(rec(:,a), p, p));
     axis image; colorbar; 
     clim([0 cmax]);
     title(sprintf('%s (|K| =%d',namesK{a}, nK(a)));
 end
 sgtitle('(E7) Revcoverabiliity maps (diag(R_K)), \lambda - 1');
+
+%PSFs near missing top side and on bottom;
+figure('position', [100 100 1200 750]);
+cmax = max([psf_t(:); psf_b(:)]);
+for a = 1:3
+    subplot(2,3,a);
+    imagesc(reshape(psf_t(:,a),p,p));
+    axis image; colorbar;
+    clim([0 cmax]);
+    title(sprintf('%s: top pixel (9,32)', namesK{a}));
+    subplot(2,3,a+3);
+    imagesc(reshape(psf_b(:,a),p,p));
+    axis image;
+    colorbar;
+    clim([0 cmax]);
+    title(sprintf('%s: bottom pixel (57, 32)', namesK{a}));
+end
+sgtitle('(E7) PSFs near the missing side and opposite side');
+
+%anomaly in M2 @lambda = 10 for blocked side, middle, opposite side
+lam7 = 10;
+AK2 = Acs(K2, :);
+locs = [9 32; 32 49; 57 32];
+nameslocs = {'blocked side', 'middle', 'opposite side'};
+CR7 = zeros(1,3);
+sig7 = zeros(1,3);
+CNR7 = zeros(1,3);
+RKd = zeros(n,3);
+for t = 1:3
+    i = locs(t,1);
+    j = locs(t,2);
+    cen7 = [(j-0.5)/p, 1-(i-0.5)/p];
+    X1 = add_anomaly(X0c, cen7, 3, 0.1);
+    d7 = X1(:) - x0c;
+    bg7 = (add_anomaly(zeros(p), cen7, 9, 1)- add_anomaly(zeros(p), 5, 1)) > 0; %background
+    [CR7(t), sig7(t), CNR7(t)] = detectability(AK2, lam7, d7, nu, bg7);
+    RKd(:,t) = reg_recon(AK2, AK2*d7, lam7);
+end
+
+fprintf('\n(E7) M2 anomaly detectability, lambda = %g\n', lam7);
+for t = 1:3
+    fprintf(' %-18s (%2d,%2d):  CR = %.3f   sigma_bg = %.4f   CNR = %.2f\n', ...
+        nameslocs{t}, locs(t,1), locs(t,2), CR7(t), sig7(t), CNR7(t));
+end
+%visualize it
+figure('Position', [100 100 1200 400]);
+cmax = max(RKd(:));
+for t = 1:3
+    subplot(1,3,t)
+    imagesc(reshape(RKd(:,t), p, p)); 
+    axis image; colorbar; 
+    clim([0 cmax])
+    title(sprintf('%s: CR = %.2f, CNR = %.1f', nameslocs{t}, CR7(t), CNR7(t)))
+end
+colormap gray
+sgtitle('(E7) M2 (no top side): anomaly image R_K\delta, \lambda = 10');
