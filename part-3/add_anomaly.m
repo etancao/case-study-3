@@ -3,7 +3,7 @@ function X1 = add_anomaly(X0, c, r, a)
 
 p = size(X0, 1);
 
-%get pixel centers
+% get pixel centers
 [Jg, Ig] = meshgrid(1:p,1:p);
 xcen = (Jg - 0.5)/p; %center of x coordinates
 ycen = 1 - (Ig - 0.5)/p; %center of y coordinate
