@@ -137,7 +137,7 @@ Ks = {(1:m)', K2, K3};
 namesK = {'full scan', 'M2 no top side', 'M3 only bottom and left'};
 
 %choose pixels for PSFs, near top and bottom (for M2)
-jt = 7 + (32-1)*p; %(9,32)
+jt = 9 + (32-1)*p; %(9,32)
 jb = 57 + (32-1)*p; %(57,32);
 
 nK = zeros(1,3); 
@@ -155,7 +155,7 @@ for a = 1:3
     %recoverability
     G = full(AK'*AK);
     Z = (G + lamD*(eye(n)))\G;
-    rec(:,a) = Z(:, jt);
+    rec(:,a) =  diag(Z);
     psf_t(:,a) = Z(:,jt);
     psf_b(:,a) = Z(:,jb);
 end
@@ -232,3 +232,73 @@ for t = 1:3
 end
 colormap gray
 sgtitle('(E7) M2 (no top side): anomaly image R_K\delta, \lambda = 10');
+
+%% E8 + M1
+%m1 setup
+rng(8); %repeatable
+fs = [0 0.25 0.5 0.75 0.9]; %fraction lost
+ndraws = 3;
+nK1 = round((1 - fs)*m);
+err8 = zeros(ndraws, 5);
+
+for f = 1:5
+    for draw = 1:ndraws
+        K1 = sort(randperm(m, nK1(f)));
+        AK = Acs(K1, :);
+        [yK, ~] = measure(AK, x0c, nu);
+        xh = reg_recon(AK, yK, lamD);
+        err8(draw, f) = sqrt(sum((xh - x0c).^2)) / sqrt(sum(x0c.^2));  
+    end
+end
+
+fprintf('\n (E8) M1 random dropouts, lambda = %g, nu = %g, n = %g pixels\n', lamD,nu, n);
+for f = 1:5
+    fprintf('  f = %.2f  |K| = %4d  errors = %.3f %.3f %.3f  mean = %.3f\n', ...
+        fs(f), nK1(f), err8(:,f), mean(err8(:,f)));
+end
+fprintf('  M2 blocked side  |K| = %4d  error = %.3f   (from E7)\n', numel(K2), relerr(2));
+
+%error against |K|, 
+figure;
+plot(nK1, err8, 'o', 'Color', [0.6 0.6 0.6]); hold on       % each draw
+plot(nK1, mean(err8, 1), 'b-', 'LineWidth', 1.5);           % mean of the 3 draws
+plot(numel(K2), relerr(2), 'rs', 'MarkerSize', 10, 'MarkerFaceColor', 'r');  
+xline(n, 'k--', '|K| = n');
+grid on;
+xlabel('|K|'); %# of measurements kept
+ylabel('relative error');
+title('(E8) error vs # of measurements');
+legend('draws (M1)', '','', 'mean(M1)', 'M2 blocked side', 'location', 'northeast');
+
+%M1 vs M2 for same |K|
+K1h = sort(randperm(m, numel(K2)));
+AK1 = Acs(K1h, :);
+G = full(AK1'*AK1);
+rec_M1 = diag((G+lamD*eye(n))\G);
+
+figure('position', [100 100 900 400]);
+cmax = max([rec_M1; rec(:,2)]);
+subplot(1,2,1);
+imagesc(reshape(rec_M1, p,p));
+axis image; colorbar;
+clim([0 cmax]);
+title(sprintf('M1 (random dropout) |K| = %d', numel(K1h)));
+subplot(1,2,2);
+imagesc(reshape(rec(:,2),p,p));
+axis image; colorbar;
+clim([0 cmax]);
+title(sprintf('M2 (blocked top) |K| = %d', numel(K2)));
+sgtitle('(E8) recoverability at same |K|, M1 vs M2, \lambda = 1');
+%overlaps AkAk'
+AK2 = Acs(K2, :);
+An1 = AK1 ./ sqrt(sum(AK1.^2, 2));
+An2 = AK2 ./ sqrt(sum(AK2.^2, 2));
+G1 = full(AK1 * AK1');
+G2 = full(AK2 * AK2');
+nk = numel(K2);
+mc1 = (sum(G1(:) - nk) / (nk*(nk-1)));
+mc2 = (sum(G2(:) - nk) / (nk*(nk-1)));
+
+fprintf('\n (E8) same |K| = %d, M1 error = %.3f, M2 error = %.3f\n', nk, mean(err8(:,3)),relerr(2));
+fprintf('mean cos(theta) bt kept rows:  M1 = %.4f,  M2 = %.4f\n', mc1, mc2);
+fprintf('mean recoverability:  M1 = %.3f,  M2 = %.3f\n', mean(rec_M1), mean(rec(:,2)));
