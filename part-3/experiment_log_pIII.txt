@@ -5,16 +5,38 @@ what can CNR not tell you about the picture?
 I predict that the lambda that minimizes image error does not maximize CNR, and that
 CNR should continue to increase past that lambda. Image error depends on the entire
 image, but CNR is primarily calculated from the CR and comparing that to the background noise . 
-As lambda continues the increase, the background noise should grow sharply while
-CR grows at a slower pace, meaning that the distance between those two values (CNR) 
-should continue to rise even past lambda=10. CNR does not tell us about...
+As lambda continues the increase, the background noise should shrink sharply while
+CR decreases at a slower pace, meaning that the ratio between those two values (CNR) 
+should continue to rise even past lambda=10. CNR does not tell us about the anomaly's shape or 
+size, if it is in the the right location, or if noise is being mistaken for an anomaly.
 
 Results:
+CNR rose at all of the λ that was tested, returning 0.94, 2.19, 6.59, 22.34, and 57.71 for
+values of λ {0.1, 1, 10, 100, 1000}. The maximum CNR was at λ = 1000,
+far past the value that minimized image error in E3. From λ = 0.1 to 1000, σ_bg fell by about 
+100*(0.112 → 0.001), while CR stayed near 1 up to λ = 100 and only dropped to 0.56 at λ = 1000.
+At λ = 10, the anomaly is clearly visible in the image as the CNR >4,  and the image
+of the anomaly itself showed a slightly blurry version of the disk. Generally, a higher
+CNR would mean that the known anomaly stands out more, but mightnot mean the image is better - 
+i.e. the best λ for spotting an anomaly might not give the most accurate picture.
 
 (E6) How small, how subtle
 Prediction:
+Cr and sigma_bg don't depend on a, so CNR = a*CR/sigma_bg should scale proportionally to A
+At λ =10, the noise should be smaller for both sharp and blurry scanners, though I expect
+the sharp scanner to be able to detect smaller anomalies. The blurry scanner may need larger
+anomalies to reach a CNR value greater than 4. Regarding features narrower thna the PSF value,
+they should 
 
 Results:
+For the sharp scanner, we can see that CR stays around 1.1 for r between 1 and 5
+meaning that the PSF should be narrower than even the r=1 pixel radius anomaly. However
+for the blurry scanner CR jumps from .28 at r=1 to .63 at r=2 to around 1.1 at r=3.
+We can thus deduce that the PSF must be between 2 to 3 pixels for the blurry w. 
+A feature that is narrower than the PSF will get spread over the larger area so that the 
+peak and by extension the Cr and CNR drop even if noise levels stay constant. Thus,
+the blurry scanner will only be able to detect smaller anomalies if they're very 
+very bright.
 
 (E7) What is lost? 
 Prediction:
