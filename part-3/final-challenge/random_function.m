@@ -1,11 +1,15 @@
 function S = random_function(A, m)
 
-arg = zeros(1,150);
+sizeA = size(A);
+M = sizeA(1);
+n = sizeA(2);
+
+arg = zeros(M,1);
 isSelected = true;
 
 for(i = 1 : m)
     while(isSelected == true)
-        ind = ceil(rand * m);
+        ind = ceil(rand * M);
         if(arg(ind) == 0)
             arg(ind) = 1;
             isSelected = false;
@@ -14,18 +18,15 @@ for(i = 1 : m)
     isSelected = true;
 end
 
-sizeA = size(A);
-M = sizeA(1);
-n = sizeA(2);
+S = zeros(m,1);
 
-S = zeros(1,n);
+index = 1;
 
 for(j = 1 : M)
     if(arg(j)==1)
-        S = [S; A(j,:)]
+        S(index,1) = j;
+        index = index + 1;
     end
 end
-
-S(1,:) = [];
 
 end
