@@ -15,7 +15,7 @@ lam_best = 10;
 %1000]
 p = 64; nu = 0.01;
 %choose center somewhere in brain region, normalize. choose (45,45)
-cen = [(45-0.5)/p, 1-(45-0.5)/p]; %normalize pixel center
+cen = [(45-0.5)/p, 1-(45-0.5)/p]; % pixel center
 X1c = add_anomaly(X0c, cen, 3, 0.1);
 x1c = X1c(:);
 delta = x1c - x0c; %anomaly
@@ -34,7 +34,7 @@ figure('position', [100 100 1200 400]);
 subplot(1,3,1);
 imagesc(X1c);
 axis image; colorbar; hold on;
-contour(bgmask, [0.5,0.5], 'r'); %red outline for background image
+contour(bgmask, [0.5,0.5], 'r'); %outline background image
 title('x_1 = x_0 + \delta');
 subplot(1,3,2);
 imagesc(reshape(xh1, p,p)); %reconstruction of x_hat at lambda = 10
