@@ -91,10 +91,7 @@ disp(' ')
 fprintf("Mean of Spaced Selection: " + meanSpaced)
 disp(' ')
 
-%Recoverability Maps: %*
-%recMapRand = mean(recRand, 2);
-%recMapLarge = mean(recLarge, 2);
-%recMapSpaced = mean(recSpaced, 2);
+%Recoverability Maps:
 recMapRand = recRand(:,20);
 recMapLarge = recLarge(:,20);
 recMapSpaced = recSpaced(:,20);
@@ -124,78 +121,6 @@ colorbar;
 title('Spaced');
 
 sgtitle('Recoverability maps, \lambda = 0.1');
-
-
-%Recoverability Maps:
-%{
-% Recoverability maps
-lam = 1;
-n = size(ARand.A, 2);
-p = round(sqrt(n));
-
-recRand = zeros(n, 20);
-recLarge = zeros(n, 20);
-recSpaced = zeros(n, 20);
-
-for i = 1:20
-    seed = rand * 100;
-    A = make_scanner(seed).A;
-
-    K = round(random_function(A, m));
-    AK = A(K, :);
-    G = full(AK' * AK);
-    Z = (G + lam * eye(n)) \ G;
-    recRand(:, i) = diag(Z);
-end
-
-for i = 1:20
-    seed = rand * 100;
-    A = make_scanner(seed).A;
-
-    K = round(large_function(A, m));
-    AK = A(K, :);
-    G = full(AK' * AK);
-    Z = (G + lam * eye(n)) \ G;
-    recLarge(:, i) = diag(Z);
-end
-
-for i = 1:20
-    seed = rand * 100;
-    A = make_scanner(seed).A;
-
-    K = round(spaced_function(A, m));
-    AK = A(K, :);
-    G = full(AK' * AK);
-    Z = (G + lam * eye(n)) \ G;
-    recSpaced(:, i) = diag(Z);
-end
-
-recMapRand = mean(recRand, 2);
-recMapLarge = mean(recLarge, 2);
-recMapSpaced = mean(recSpaced, 2);
-
-figure;
-tiledlayout(1,3);
-
-nexttile;
-imagesc(reshape(recMapRand, p, p));
-axis image off;
-colorbar;
-title('Random');
-
-nexttile;
-imagesc(reshape(recMapLarge, p, p));
-axis image off;
-colorbar;
-title('Large');
-
-nexttile;
-imagesc(reshape(recMapSpaced, p, p));
-axis image off;
-colorbar;
-title('Spaced');
-
-%}
 
 
 % External Resources Used:
