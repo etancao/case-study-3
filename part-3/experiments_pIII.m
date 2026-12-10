@@ -61,7 +61,6 @@ for a=1:5
     fprintf('       %-8g    %.3f    %.4f        %.2f\n', lamsE5(a), CR5(a), sig5(a), CNR5(a));
 end
 
-%<<<<<<< HEAD
 %% (E6) How Small, How Subtle; @lambda = 10
 rs = [1,2,3,5];
 as = [0.05,0.1,0.2];
@@ -118,8 +117,27 @@ for a = 1:4
         rs(a), CR6b(a), sig6b(a), CNR6b(a,1), CNR6b(a,2), CNR6b(a,3));
 end
 
+%% (M1 - M3) setups
+[~, ~, ~, side, pairs] = makegeo(64, 32);
+ia = pairs(:,1); ib = pairs(:,2); %detector # of each measurements
+m = size(Acs, 1); n = size(Acs,2);
+lamD = 1; %let lambda = 1
 
-% [new part - cut, pull, paste, then push]_________________________________________________________________________________________________
+%build M2, M3 for E7;
+%M2 = blocked side, so drop every measurement for a single side (top)
+K2 = find(side(ia) ~= 1 & side(ib) ~= 1);
+
+%M3 = one sided access, keep only measurements with both detectors on both
+%left or bottom
+lb = (side == 3) | (side == 4);
+K3 = find(lb(ia) & lb(ib));
+
+%% (E7)
+
+
+
+
+
 %% D.2 - Missing Measurements
 %Setup: selector_k is created based on the made measurements
 [Pcm, Qcm, Dcm, side, pairs]= makegeo(p,q);
