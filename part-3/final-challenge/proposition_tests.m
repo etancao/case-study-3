@@ -3,6 +3,7 @@ clc;
 resultsRand = zeros(1,20); %scores for random selection
 resultsLarge = zeros(1,20); %scores for largest row size
 resultsSpaced = zeros(1,20); %scores for exclusively evenly spaced indices
+resultsChoose = zeros(1,20); %scores for our function
 
 m = 150; %competition standard # of measurements
 lam = 0.1; %*
@@ -10,6 +11,7 @@ lam = 0.1; %*
 recRand = []; %Sample recoverability maps
 recLarge = [];
 recSpaced = [];
+recChoose = [];
 
 for(i = 1:20)
     seed = rand  * 100;
@@ -60,10 +62,27 @@ for(k = 1:20)
     recSpaced(:, i) = diag(Z);
 end
 
+for(l = 1:20)
+    seed = rand  * 100;
+    AChoose = make_scanner(seed); %make random scanner
+
+    SChoose = choose_measurements(AChoose.A,m); %[finish function]
+    SChoose = round(SChoose);
+
+    resultsChoose(l) = score_design(AChoose,SChoose); %get score based on S,A, put into score vector
+
+    % Getting the recoverability map for the current AK:
+    AK = AChoose.A(SChoose, :); %*
+    G = full(AK' * AK);
+    Z = (G + lam * eye(size(G, 1))) \ G;
+    recChoose(:, l) = diag(Z);
+end
+
 %Finding mean values of results:
 meanRand = mean(resultsRand);
 meanLarge = mean(resultsLarge);
 meanSpaced = mean(resultsSpaced);
+meanChoose = mean(resultsChoose);
 
 %Visualization:
 figure;
@@ -72,21 +91,22 @@ hold on;
 h1 = scatter(ones(size(resultsRand)), resultsRand, 36, 'o');
 h2 = scatter(2 * ones(size(resultsLarge)), resultsLarge, 36, 'o');
 h3 = scatter(3 * ones(size(resultsSpaced)), resultsSpaced, 36, 'o');
+h4 = scatter(4 * ones(size(resultsChoose)), resultsChoose, 36, 'o');
 
-meanX = [1 2 3];
-meanY = [meanRand meanLarge meanSpaced];
-h4 = scatter(meanX, meanY, 120, 'k', '_');
+meanX = [1 2 3 4];
+meanY = [meanRand meanLarge meanSpaced meanChoose];
+h5 = scatter(meanX, meanY, 120, 'k', '_');
 
-xticks([1 2 3]);
-xticklabels({'Random', 'Large', 'Spaced'});
-xlim([0.5 3.5]);
+xticks([1 2 3 4]);
+xticklabels({'Random', 'Large', 'Spaced', 'Choose Measurements'});
+xlim([0.5 4.5]);
 
 ylabel('Score');
 title('Reconstruction Error Points');
 grid on;
 hold off;
 
-legend([h1 h2 h3 h4], {'Random', 'Large', 'Spaced', 'Mean'}, 'Location', 'best');
+legend([h1 h2 h3 h4 h5], {'Random', 'Large', 'Spaced', 'Choose Measurements' 'Mean'}, 'Location', 'best');
 hold off;
 
 fprintf("Mean of Random Selection: " + meanRand)
@@ -95,17 +115,20 @@ fprintf("Mean of Largest Selection: " + meanLarge)
 disp(' ')
 fprintf("Mean of Spaced Selection: " + meanSpaced)
 disp(' ')
+fprintf("Mean of Choose Measurements Selection: " + meanChoose)
+disp(' ')
 
 %Recoverability Maps:
 recMapRand = recRand(:,20); %Take the 20th map as a sample
 recMapLarge = recLarge(:,20);
 recMapSpaced = recSpaced(:,20);
+recMapChoose = recChoose(:,20);
 
 n = numel(recMapRand);
 p = round(sqrt(n));
 
 figure;
-tiledlayout(1, 3);
+tiledlayout(1, 4);
 
 nexttile;
 imagesc(reshape(recMapRand, p, p));
@@ -124,6 +147,12 @@ imagesc(reshape(recMapSpaced, p, p));
 axis image off;
 colorbar;
 title('Spaced');
+
+nexttile;
+imagesc(reshape(recMapChoose, p, p));
+axis image off;
+colorbar;
+title('Choose');
 
 sgtitle('Recoverability maps, \lambda = 0.1');
 
