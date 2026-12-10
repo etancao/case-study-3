@@ -42,8 +42,21 @@ very bright.
 Prediction:
 
 Results:
+Losing/omitting measurements from the scanner rasied relative error from 0.240
+with the full scanner to 0.602 (M2 no top row) and 0.873 (M3 only bottom and left). 
+The recoverability maps and PSFs show generally that pixels nearest to the missing side(s)
+are least recovered, because no rows of A_K pass through them thus pulling the penalty
+values towards zero. in M2, the anomaly's CR droped from 0.953 on the opposite side
+to 0.316 on the blocked side, while its CNR stayed above 4 at a value of 5.58 because
+the noise along the top side was suppressed.
 
 (E8) How much data? Which data? 
 Prediction:
 
 Results:
+Error rose from 0.241 to 0.501 as |K| dropped from 6144 to 614, with no sharp changes
+at |K| = 4096 = n while using λ = 1. (A_K'A_K + λI) is still invertible even while
+A_K is wide. At the same value of |K| = 3072, M2 gave an error of 0.608 while M1 gave
+0.277, more than double the error value. This could be because M1 spreads the loss
+evenly while M2 removes all coverage near the top of the scanner, thus reusulting in 
+more overlap between the remaining rows of A_K and adding less new information.

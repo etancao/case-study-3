@@ -296,8 +296,8 @@ An2 = AK2 ./ sqrt(sum(AK2.^2, 2));
 G1 = full(AK1 * AK1');
 G2 = full(AK2 * AK2');
 nk = numel(K2);
-mc1 = (sum(G1(:) - nk) / (nk*(nk-1)));
-mc2 = (sum(G2(:) - nk) / (nk*(nk-1)));
+mc1 = (sum(C1(:)) - nk) / (nk*(nk-1));  
+mc2 = (sum(C2(:)) - nk) / (nk*(nk-1));
 
 fprintf('\n (E8) same |K| = %d, M1 error = %.3f, M2 error = %.3f\n', nk, mean(err8(:,3)),relerr(2));
 fprintf('mean cos(theta) bt kept rows:  M1 = %.4f,  M2 = %.4f\n', mc1, mc2);
