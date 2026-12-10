@@ -61,6 +61,63 @@ for a=1:5
     fprintf('       %-8g    %.3f    %.4f        %.2f\n', lamsE5(a), CR5(a), sig5(a), CNR5(a));
 end
 
+<<<<<<< HEAD
+%% (E6) How Small, How Subtle; @lambda = 10
+rs = [1,2,3,5];
+as = [0.05,0.1,0.2];
+
+% ---sharp w = 0.75--- 
+CR6s = zeros(4,3);
+sig6s = zeros(4,3);
+CNR6s = zeros(4,3);
+for a = 1:4
+    for b=1:3
+        X1 = add_anomaly(X0c, cen, rs(a), as(b));
+        [CR6s(a,b), sig6s(a,b), CNR6s(a,b)] = detectability(Acs, lam_best, X1(:)-x0c, nu, bgmask);
+    end
+end
+
+%---blurry w=3---
+Acb= make_forward(Pc, Qc, Dc, 3);
+Acb(Acb < 1e-6)=0; Acb = sparse(Acb);
+CR6b = zeros(4,3);
+sig6b = zeros(4,3);
+CNR6b = zeros(4,3);
+for a = 1:4
+    for b = 1:3
+        X1 = add_anomaly(X0c, cen, rs(a), as(b));
+        [CR6b(a,b), sig6b(a,b), CNR6b(a,b)] = detectability(Acb, lam_best, X1(:)-x0c, nu, bgmask);
+    end 
+end
+
+%smallest anomaly w CNR >=4 for each w
+fprintf('\n(E6) smallest r with CNR >= 4:\n')
+for a =1:3
+    sh = find(CNR6s(:,a) >=4, 1);
+    bl = find(CNR6b(:,a) >=4, 1);
+    if isempty(sh)
+        s1 = 'none';
+    else
+        s1 = sprintf('r = %d', rs(sh));
+    end
+    if isempty(bl)
+        s2 = 'none';
+    else
+        s2 = sprintf('r = %d', rs(bl));
+    end
+    fprintf('a = %.2f: sharp %s, blurry %s\n', as(a), s1, s2);
+end
+%CNR values for every r and a
+fprintf('\n(E6) lambda = 10       Cr    sigma_bg  CNR(a=0.05)  CNR(a=0.1)   CNR(a=0.2)\n')
+for a=1:4
+    fprintf('  sharp,  r = %d     %.3f    %.4f     %6.2f       %6.2f      %6.2f\n', ...
+        rs(a), CR6s(a), sig6s(a), CNR6s(a,1), CNR6s(a,2), CNR6s(a,3));
+end
+for a = 1:4
+    fprintf('  blurry, r = %d     %.3f    %.4f     %6.2f       %6.2f      %6.2f\n', ...
+        rs(a), CR6b(a), sig6b(a), CNR6b(a,1), CNR6b(a,2), CNR6b(a,3));
+end
+
 
 % [new part - cut, pull, paste, then push]_________________________________________________________________________________________________
 %% D.2 - Missing Measurements
