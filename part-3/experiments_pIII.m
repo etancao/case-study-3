@@ -118,7 +118,7 @@ for a = 1:4
         rs(a), CR6b(a), sig6b(a), CNR6b(a,1), CNR6b(a,2), CNR6b(a,3));
 end
 
-%{
+
 % [new part - cut, pull, paste, then push]_________________________________________________________________________________________________
 %% D.2 - Missing Measurements
 %Setup: selector_k is created based on the made measurements
@@ -242,4 +242,3 @@ rel_errk3 = norm(xhk3-x0c)/norm(x0c); %relative error
 % Recoverability map:
 recoverK2 = diag(Rk3);
 
-%}
