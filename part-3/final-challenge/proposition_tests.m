@@ -5,7 +5,11 @@ resultsLarge = zeros(1,20); %scores for largest row size
 resultsSpaced = zeros(1,20); %scores for exclusively evenly spaced indices
 
 m = 150; 
+lam = 0.1; %*
 
+recRand = []; %*
+recLarge = []; %*
+recSpaced = []; %*
 
 for(i = 1:20)
     seed = rand  * 100;
@@ -15,6 +19,11 @@ for(i = 1:20)
     SRand = round(SRand);
 
     resultsRand(i) = score_design(ARand,SRand);
+
+    AK = ARand.A(SRand, :); %*
+    G = full(AK' * AK);
+    Z = (G + lam * eye(size(G, 1))) \ G;
+    recRand(:, i) = diag(Z);
 end
 
 
@@ -26,6 +35,11 @@ for(j = 1:20)
     SLarge = round(SLarge);
 
     resultsLarge(j) = score_design(ALarge,SLarge);
+
+    AK = ALarge.A(SLarge, :); %*
+    G = full(AK' * AK);
+    Z = (G + lam * eye(size(G, 1))) \ G;
+    recLarge(:, i) = diag(Z);
 end
 
 for(k = 1:20)
@@ -35,12 +49,16 @@ for(k = 1:20)
     SSpaced = round(SSpaced)';
 
     resultsSpaced(k) = score_design(ASpaced,SSpaced);
+
+    AK = ASpaced.A(SSpaced, :);%*
+    G = full(AK' * AK);
+    Z = (G + lam * eye(size(G, 1))) \ G;
+    recSpaced(:, i) = diag(Z);
 end
 
 meanRand = mean(resultsRand);
 meanLarge = mean(resultsLarge);
 meanSpaced = mean(resultsSpaced);
-
 
 %Visualization:
 figure;
@@ -73,37 +91,112 @@ disp(' ')
 fprintf("Mean of Spaced Selection: " + meanSpaced)
 disp(' ')
 
-%{
+%Recoverability Maps: %*
+%recMapRand = mean(recRand, 2);
+%recMapLarge = mean(recLarge, 2);
+%recMapSpaced = mean(recSpaced, 2);
+recMapRand = recRand(:,20);
+recMapLarge = recLarge(:,20);
+recMapSpaced = recSpaced(:,20);
+
+n = numel(recMapRand);
+p = round(sqrt(n));
+
 figure;
-x_groups = [1,2,3];
+tiledlayout(1, 3);
 
-n_per_group = m;
+nexttile;
+imagesc(reshape(recMapRand, p, p));
+axis image off;
+colorbar;
+title('Random');
 
-x = repelem(x_groups, n_per_group);
-y = [resultsRand, resultsLarge, resultsSpaced];
+nexttile;
+imagesc(reshape(recMapLarge, p, p));
+axis image off;
+colorbar;
+title('Large');
 
-scatter(x, y, 'filled')
-xticks(x_groups)
-%}
+nexttile;
+imagesc(reshape(recMapSpaced, p, p));
+axis image off;
+colorbar;
+title('Spaced');
 
+sgtitle('Recoverability maps, \lambda = 0.1');
+
+
+%Recoverability Maps:
 %{
-figure;
+% Recoverability maps
+lam = 1;
+n = size(ARand.A, 2);
+p = round(sqrt(n));
 
-Y = [resultsRand(:), resultsLarge(:), resultsSpaced(:)];
-b = bar(Y, 'grouped');
-hold on;
+recRand = zeros(n, 20);
+recLarge = zeros(n, 20);
+recSpaced = zeros(n, 20);
 
-for s = 1:size(Y, 2)
-    scatter(b(s).XEndPoints, Y(:, s), 36, b(s).FaceColor, 'filled', ...
-        'MarkerEdgeColor', 'k');
+for i = 1:20
+    seed = rand * 100;
+    A = make_scanner(seed).A;
+
+    K = round(random_function(A, m));
+    AK = A(K, :);
+    G = full(AK' * AK);
+    Z = (G + lam * eye(n)) \ G;
+    recRand(:, i) = diag(Z);
 end
 
-xlabel('Test Index');
-ylabel('Score');
-legend({'Random', 'Large', 'Spaced'}, 'Location', 'best');
-title('Comparative Results');
-grid on;
+for i = 1:20
+    seed = rand * 100;
+    A = make_scanner(seed).A;
+
+    K = round(large_function(A, m));
+    AK = A(K, :);
+    G = full(AK' * AK);
+    Z = (G + lam * eye(n)) \ G;
+    recLarge(:, i) = diag(Z);
+end
+
+for i = 1:20
+    seed = rand * 100;
+    A = make_scanner(seed).A;
+
+    K = round(spaced_function(A, m));
+    AK = A(K, :);
+    G = full(AK' * AK);
+    Z = (G + lam * eye(n)) \ G;
+    recSpaced(:, i) = diag(Z);
+end
+
+recMapRand = mean(recRand, 2);
+recMapLarge = mean(recLarge, 2);
+recMapSpaced = mean(recSpaced, 2);
+
+figure;
+tiledlayout(1,3);
+
+nexttile;
+imagesc(reshape(recMapRand, p, p));
+axis image off;
+colorbar;
+title('Random');
+
+nexttile;
+imagesc(reshape(recMapLarge, p, p));
+axis image off;
+colorbar;
+title('Large');
+
+nexttile;
+imagesc(reshape(recMapSpaced, p, p));
+axis image off;
+colorbar;
+title('Spaced');
+
 %}
+
 
 % External Resources Used:
 % Debugging assistance by WashU's version of Google's Gemini.
