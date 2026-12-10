@@ -61,7 +61,7 @@ for a=1:5
     fprintf('       %-8g    %.3f    %.4f        %.2f\n', lamsE5(a), CR5(a), sig5(a), CNR5(a));
 end
 
-%<<<<<<< HEAD
+<<<<<<< HEAD
 %% (E6) How Small, How Subtle; @lambda = 10
 rs = [1,2,3,5];
 as = [0.05,0.1,0.2];
