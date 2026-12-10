@@ -132,11 +132,33 @@ K2 = find(side(ia) ~= 1 & side(ib) ~= 1);
 lb = (side == 3) | (side == 4);
 K3 = find(lb(ia) & lb(ib));
 
-%% (E7)
+%% (E7) what is lost? M2, M3, w/ clinical sharp
+Ks = {(1:m)', K2, K3};
+namesK = {'full scan', 'M2 no top side', 'M3 only bottom and left'};
 
+%choose pixels for PSFs, near top and bottom (for M2)
+jt = 7 + (32-1)*p; %(9,32)
+jb = 57 + (32-1)*p; %(57,32);
 
-
-
+nK = zeros(1,3); 
+relerr = zeros(1,3);
+rec = zeros(n,3);
+psf_t = zeros(n,3); %psf for top pixel
+psf_b = zeros(n,3);  %psf for bottom pixel
+%iterating over 3 draws
+for a = 1:3
+    AK = Acs(Ks{a}, :); %remaining entries in A
+    nK(a) = numel(Ks{a}); %|K|
+    [yK, ~] = measure(AK, x0c, nu);
+    xhK = reg_recon(AK, yK, lamD); %x hat reconstruction
+    relerr(a) = sqrt(sum((xhK - x0c).^2,1))/sqrt(sum((x0c).^2));
+    %recoverability
+    G = full(AK'*AK);
+    Z = (G + lambD*(eye(n)))\G;
+    rec(:,a) = Z(:, jt);
+    psf_t(:,a) = Z(:,jt);
+    psf_b(:,a) = Z(:,jb);
+end
 
 %% D.2 - Missing Measurements
 %Setup: selector_k is created based on the made measurements
