@@ -6,23 +6,34 @@ resultsSpaced = zeros(1,20); %scores for exclusively evenly spaced indices
 
 m = 150; 
 
+%{
 for(i = 1:20)
     seed = rand;
-    testRand = make_scanner(seed);
+    ARand = make_scanner(seed);
 
-    ARand = testRand.A;
-    SRand = random_function(ARand,m);
+    SRand = random_function(ARand.A,m);
+    SRand = round(SRand);
 
-    resultsRand = score_design(ARand,SRand);
+    resultsRand(i) = score_design(ARand,SRand);
+end
+%}
+
+for(i = 1:20)
+    seed = rand;
+    ALarge = make_scanner(seed);
     
+    SLarge = large_function(ALarge.A,m);
+    SLarge = round(SLarge);
+
+    resultsLarge(i) = score_design(ALarge,SLarge);
 end
 
 for(i = 1:20)
-    testLarge = make_scanner(seed);
-    ALarge = testLarge.A;
-end
+    seed = rand;
+    ASpaced = make_scanner(seed);
+    SSpaced = large_function(ASpaced.A,m);
+    SSpaced = round(SSpaced);
 
-for(i = 1:20)
-    testSpaced = make_scanner(seed);
-    ASpaced = testSpaced.A;
+    
+
 end
