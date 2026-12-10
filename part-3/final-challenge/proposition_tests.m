@@ -4,22 +4,23 @@ resultsRand = zeros(1,20); %scores for random selection
 resultsLarge = zeros(1,20); %scores for largest row size
 resultsSpaced = zeros(1,20); %scores for exclusively evenly spaced indices
 
-m = 150; 
+m = 150; %competition standard # of measurements
 lam = 0.1; %*
 
-recRand = []; %*
-recLarge = []; %*
-recSpaced = []; %*
+recRand = []; %Sample recoverability maps
+recLarge = [];
+recSpaced = [];
 
 for(i = 1:20)
     seed = rand  * 100;
-    ARand = make_scanner(seed);
+    ARand = make_scanner(seed); %make random scanner
 
-    SRand = random_function(ARand.A,m);
+    SRand = random_function(ARand.A,m); %randomly select indices
     SRand = round(SRand);
 
-    resultsRand(i) = score_design(ARand,SRand);
+    resultsRand(i) = score_design(ARand,SRand); %get score based on S,A, put into score vector
 
+    % Getting the recoverability map for the current AK:
     AK = ARand.A(SRand, :); %*
     G = full(AK' * AK);
     Z = (G + lam * eye(size(G, 1))) \ G;
@@ -29,13 +30,14 @@ end
 
 for(j = 1:20)
     seed = rand * 100;
-    ALarge = make_scanner(seed);
+    ALarge = make_scanner(seed); %make random scanner
     
-    SLarge = large_function(ALarge.A,m);
+    SLarge = large_function(ALarge.A,m); %select highest-impact indices
     SLarge = round(SLarge);
 
-    resultsLarge(j) = score_design(ALarge,SLarge);
+    resultsLarge(j) = score_design(ALarge,SLarge); %get score based on S,A, put into score vector
 
+    % Getting the recoverability map for the current AK:
     AK = ALarge.A(SLarge, :); %*
     G = full(AK' * AK);
     Z = (G + lam * eye(size(G, 1))) \ G;
@@ -44,18 +46,21 @@ end
 
 for(k = 1:20)
     seed = rand * 100;
-    ASpaced = make_scanner(seed);
-    SSpaced = spaced_function(ASpaced.A,m);
+    ASpaced = make_scanner(seed); %make random scanner
+    
+    SSpaced = spaced_function(ASpaced.A,m); %select highest-impact indices
     SSpaced = round(SSpaced)';
 
-    resultsSpaced(k) = score_design(ASpaced,SSpaced);
+    resultsSpaced(k) = score_design(ASpaced,SSpaced); %get score based on S,A, put into score vector
 
+    % Getting the recoverability map for the current AK:
     AK = ASpaced.A(SSpaced, :);%*
     G = full(AK' * AK);
     Z = (G + lam * eye(size(G, 1))) \ G;
     recSpaced(:, i) = diag(Z);
 end
 
+%Finding mean values of results:
 meanRand = mean(resultsRand);
 meanLarge = mean(resultsLarge);
 meanSpaced = mean(resultsSpaced);
@@ -92,7 +97,7 @@ fprintf("Mean of Spaced Selection: " + meanSpaced)
 disp(' ')
 
 %Recoverability Maps:
-recMapRand = recRand(:,20);
+recMapRand = recRand(:,20); %Take the 20th map as a sample
 recMapLarge = recLarge(:,20);
 recMapSpaced = recSpaced(:,20);
 
