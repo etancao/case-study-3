@@ -210,7 +210,7 @@ for t = 1:3
     cen7 = [(j-0.5)/p, 1-(i-0.5)/p];
     X1 = add_anomaly(X0c, cen7, 3, 0.1);
     d7 = X1(:) - x0c;
-    bg7 = (add_anomaly(zeros(p), cen7, 9, 1)- add_anomaly(zeros(p), 5, 1)) > 0; %background
+    bg7 = add_anomaly(zeros(p), cen7, 9, 1)- add_anomaly(zeros(p), cen7, 5, 1) > 0; %background
     [CR7(t), sig7(t), CNR7(t)] = detectability(AK2, lam7, d7, nu, bg7);
     RKd(:,t) = reg_recon(AK2, AK2*d7, lam7);
 end
