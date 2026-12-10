@@ -40,6 +40,12 @@ very bright.
 
 (E7) What is lost? 
 Prediction:
+Removing measurements from the full scanner should raise the error, and because
+M3 omits two sides while M2 only removes the top, it should show a higher error
+among the two. This is because it will have far fewer rows (1024). Pixels near the 
+removed sides should aslo show a very low recoverability because so few rows of the
+new matrix A_K are passing through those pixels. By extension, an anomaly near the
+removed side should have a much lower CR and CNR too.
 
 Results:
 Losing/omitting measurements from the scanner rasied relative error from 0.240
@@ -52,6 +58,11 @@ the noise along the top side was suppressed.
 
 (E8) How much data? Which data? 
 Prediction:
+WIthout a penalty, we expect a sharp jump at |K| when it is equal to n because
+A_K'A_K will become singular once A_K is a wide matrix. However, when lambda = 1,
+(A_K'A_K + λI) will always be invertible so the error should instead rise without
+a sharp jump as |K| decreases. When at the same value of |K|, M2 should perform worse
+than M1 because it blocks 2 sides completely while M1 evenly spreads the loss across the image.
 
 Results:
 Error rose from 0.241 to 0.501 as |K| dropped from 6144 to 614, with no sharp changes
