@@ -6,15 +6,15 @@ resultsSpaced = zeros(1,20); %scores for exclusively evenly spaced indices
 
 m = 150; 
 
-testCol = make_scanner(0.23);
-test = testCol.A;
-m = 150;
-
 for(i = 1:20)
     seed = rand;
     testRand = make_scanner(seed);
-    ARand = testRand.A;
 
+    ARand = testRand.A;
+    SRand = random_function(ARand,m);
+
+    resultsRand = score_design(ARand,SRand);
+    
 end
 
 for(i = 1:20)
