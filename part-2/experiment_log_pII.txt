@@ -35,10 +35,63 @@ w      nu      mean relative error     error/nu        mean||pinv(A)*v||     rms
 
 (E3) Penalty (bench, & clinical)
 Prediction:
+We would generally expect the relative error of the graph to be greatest at
+the points when lambda is smallest(lambda = 10^-3) and greatest 
+(lambda = 10^3). Relative error should be at its smallest somewhere in the 
+middle of these measurements; mathematically, ||x||^2 in the expression 
+argmin||Ax-y||^2+||x||^2 expresses the relative sharpness of the image, 
+where a small lambda corresponds with the data being fit tightly to the 
+data, at the cost of being most impacted by noise v, whereas a large lambda
+corresponds with a more blurred image, suppressing noise spikes at the cost
+of a less precise image. In between, we should expect to see the most 
+optimal image reconstruction, where relative error (the difference between 
+the true x and reconstructed x) is at its smallest.
 
 Results:
+As was predicted, across all scanners, as lambda increased, pixel values 
+||x||^2 were kept relatively small, increasing image blur and subsequently 
+suppressing the spikes in noise. The relative error was generally shown to 
+be at its minimum between the smallest and largest lambda, with the best 
+results mostly at lambda=1 or lambda=10. The clinical blurry scanner had 
+less of an increase in error at the highest lambda. This is to be expected; 
+any increase in error at this point would be from an increasingly blurry 
+and inaccurate image, but the scanner was itself built on a blurry w, and 
+relative increase in blur was consequently not as significant, leading to 
+less increase in overall error as lambda increased. 
+
+Resolution matrix R=AA. Peak is measured as the brightness of the reconstructed pixel point at diagonal point Rjj for pixel j, RMS spread is measured as how blurred the original pixel is in the reconstruction. Because a higher  generally increases the blur of the reconstructed image, for all locations, I predict that RMS spread will increase with , and peak will decrease as its recovered intensity is spread across adjacent pixels. With more space to blur into, I predict that RMS spread will be higher in areas with more space (center vs. corner), while peak will correspondingly decrease.
+
 
 (E4) Point-Spread Function Atlas (clinical)
 Prediction:
+Resolution matrix R=AA. Peak is measured as the brightness of the 
+reconstructed pixel point at diagonal point Rjj for pixel j, RMS spread is 
+measured as how blurred the original pixel is in the reconstruction. 
+Because a higher lambda generally increases the blur of the reconstructed 
+image, for all locations, I predict that RMS spread will increase with 
+lambda, and peak will decrease as its recovered intensity is spread across 
+adjacent pixels. With more space to blur into, I predict that RMS spread 
+will be higher in areas with more space (center vs. corner), 
+while peak will correspondingly decrease.
 
 Results:
+Because an increased lambda leads to an increase in the blurred image of A, 
+this means the subsequent matrix R=A^t_lambda * A created a less perfect 
+inverse-pair, and the intensity of each Rjj was spread across subsequent 
+non-diagonal spaces. For the center, edge and corner, this led to a 
+decrease in peak, as the relative intensity of the pixel was distributed 
+into the surrounding pixels; however, despite visual confirmation of 
+immediate spread, measured RMS spread also decreased in measurement. 
+In previous experiments, a lambda value of 10 was shown to be the best case 
+scenario in terms of minimal error from reconstruction, with the 
+reconstruction less accurate as lambda approached 10 from below. Visually, 
+we could also see that smaller lambda values had higher, albeit fainter, 
+spread outwards. Perhaps this is a case of a more accurate reconstruction 
+A^t_lambda * A resulting in each pixel having a smaller overall area of 
+spread for each Rjj, but the pixels within the spread were given a higher 
+intensity overall. Contrary to my original intuition of peak and spread in 
+terms of location, I hadn't considered that in more central locations, 
+there would be more intersecting measurements across different angles. 
+This would translate into a more precise overarching measurement for pixel 
+Rjj, meaning it would have decreased spread and an increased peak. 
+This was confirmed between measurements in the center and at the corner.
